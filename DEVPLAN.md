@@ -1,157 +1,205 @@
-# PigeonMail Development Plan
+# DEVPLAN: PigeonMail restore point
 
-This plan covers what is implemented, what still needs live or manual verification, and what
-remains for later phases. For setup, libraries, protocols and data storage, see
-[README.md](./README.md).
+This file is the handover for AI agents and developers. It records what is built, where it lives,
+what is still unverified, and how to restart a later phase. Later phases: Phase 2 Rust-based WYSIWYG viewer and editor, Phase 3 Calendar, Phase 4 advanced notification systems. The user-facing description is in [README.md](./README.md). Keep this file current when a milestone changes.
 
-## Status
+Last updated: 2026-11-11. Git HEAD at the time: `f78e193` ("Beta 1.0 (All main screen, grouping)").
 
-| Area | Status |
+## 1. Status summary
+
+| Area | State |
 | --- | --- |
-| Storage, FTS search, keyring secrets | Implemented and unit-tested |
-| Gmail OAuth | Sign-in and account creation verified; refresh and restart pending |
-| Outlook OAuth | Implemented; needs a Microsoft client ID and live test |
-| IMAP sync, IDLE, body fetch, server actions, reconciliation | Implemented; live-mailbox verification pending |
-| Reader | Implemented; interactive Windows testing pending |
-| Compose, send, reply/forward, attachments, rules, labels, server settings | Implemented; live and interactive verification pending |
-| Release build | Builds successfully; runtime, installer and performance unverified |
-| Phase 2 (Calendar) | Not started |
+| Phase 1 (mail client) | Feature-complete in code. Live-mailbox, interactive UI and release-runtime checks are pending. |
+| Filter row and Group By | Built. Icon-only circular chips with tooltips, one line, 3-state Group By. Needs visual check in the running app. |
+| Memory targets | Targets only (Idle 22 MB open, 2 MB minimized, max 140 MB heavy). **Not measured.** |
+| Phase 2 | Rust based WYSWYG viewer & editor. |
+| Phase 3 | Calendar. One disabled placeholder button and a reserved `events` table exist. |
+| Phase 4 | Advanced Notification Systems|
 
-Focused tests for the five crates pass (90 tests, one keyring test ignored). Passing tests do not
-replace live-server, interactive UI, release-runtime or performance checks.
+Uncommitted at the time of writing: `README.md` rewrite, `AGENTS.md` reference update, and this file.
+Check `git status` before assuming a clean base.
 
-## Implemented (Phase 1)
+## 2. What was done (chronological, most recent last)
 
-### 1A: Storage and authentication
+1. **Phase 1 milestones 1A to 1D** implemented: store (SQLCipher), net (IMAP/SMTP/OAuth), render
+   (MIME and litehtml), app (Slint UI, list, reader, compose, rules, labels).
+2. **Filter row polish** (commit `89303e5` and later):
+   - Icon-only `NeuChip` (36 px circle, 20 px icon, tooltip) for Group By, unread, starred, attachments.
+   - `ToolButton` compact icon slot for select all, clear selection and trash.
+   - New glyphs in `MailIcon.path-for`: `select-all`, `clear`, `indent`.
+3. **Group By, 3-state cycle**, driven by `group-mode` (0 off, 1 domain groups with address sub-groups
+   expanded, 2 address sub-groups folded):
+   - `group-by-domain` is `group-mode > 0`.
+   - `MessageListModel::set_sub_expanded` is set from `app.rs` `apply_query` (`ui.get_group_mode() == 1`).
+   - Sub-group state per address is a shared `collapsed` set; a header click flips it.
+   - Sub-group headers show only when `group-by-domain && !m.domain-collapsed`.
+4. **Unread row spacing** increased from 2 px to 6 px so sender and subject do not crowd.
+5. **Feature list and README rewrite**: README is now a feature-wise plan with the "Why PigeonMail" section.
+   `DEVPLAN.md` was removed and recreated (this file). `AGENTS.md` now points to README and this file.
 
-- [x] SQLCipher database with a keyring-held key, WAL mode and FTS search.
-- [x] Keyring storage for passwords and OAuth refresh tokens.
-- [x] OAuth 2.0 authorization code flow with PKCE and a loopback listener.
-- [x] Gmail account creation (verified).
+### Decisions and reasons
 
-### 1B: Sync and rules
+- Sub-groups are present from the first Group By click; the second click folds them. An earlier version
+  that enabled sub-groups only on the second click was rejected by the user and must not come back.
+- Icons are hand-drawn path strings, not an icon font, so there is no font dependency.
+- Memory numbers are targets. Do not present them as measured until the release build is measured.
+- Keep Phase 3 (Calendar) out of Phase 1 work unless explicitly requested.
 
-- [x] Per-account folder and header sync (last 30 days), Inbox IDLE with polling fallback, backoff.
-- [x] Rule evaluation on arrival (from, to, subject, attachment conditions).
-- [x] Reconciliation of server-side flag changes, moves and deletions for already-synced messages.
-  Uses `UID SEARCH ALL` and chunked `UID FLAGS` fetches; removes local messages missing on the server.
+## 3. Files and folders
 
-### 1C: Reader and actions
+| Path | Purpose | Key items |
+| --- | --- | --- |
+| `Cargo.toml`, `Cargo.lock` | Workspace manifest (five crates) | |
+| `AGENTS.md` | Agent guidance for this repo | Points to README and this file |
+| `README.md` | User-facing features, architecture, build, privacy | Roadmap section |
+| `DEVPLAN.md` | This restore point | |
+| `.cargo\config.toml` | Cargo config | |
+| `scripts\dev-env.ps1` | Sets PATH and env (Strawberry Perl for vendored OpenSSL). Dot-source before `cargo` | |
+| `mainExe.bat` | Helper batch launcher | |
+| `Assets\` | `PigeonMail.png`, `favicon.ico` | |
+| `docs\` | `index.html`, `privacy.html`, `terms.html` (static pages) | |
+| `crates\core\` | Domain types, commands/events, rule evaluation, compose helpers (`src\compose.rs`) | No network or DB code |
+| `crates\store\` | SQLCipher persistence | `src\lib.rs` (schema incl. reserved `events` table, line ~100), `src\queries.rs` (`order_by` sorts domain then address), `src\keystore.rs` (keyring), `src\legacy.rs` (Mailthin migration) |
+| `crates\net\` | OAuth, IMAP, SMTP, remote image fetch, worker tasks | `src\oauth.rs`, `src\imap.rs`, `src\smtp.rs`, `src\remote.rs`, `src\worker.rs` (`spawn_account`, body worker), `src\events.rs` (`SyncEvent`, `FetchedMessage`). `oauth-secrets\google-client-secret.txt` is git-ignored; never commit it |
+| `crates\render\` | MIME and HTML rendering | `src\mime.rs`, `src\view.rs`, `src\lib.rs` |
+| `crates\app\` | Slint UI and wiring | See below |
+| `crates\app\src\app.rs` | Main app wiring, `apply_query`, `on!` callbacks, event loop (~2900 lines) | Entry for most UI changes |
+| `crates\app\src\list_model.rs` | Message list model, grouping, `to_item`, sub-group state, unit tests | `sub_expanded`, `set_sub_expanded` |
+| `crates\app\src\sync_bridge.rs` | Single store-writer thread persisting worker events | `spawn_store_writer` |
+| `crates\app\src\compose.rs`, `actions.rs`, `format.rs`, `image_cache.rs`, `memory.rs`, `notify.rs`, `tray.rs` | Compose, message actions, formatting, image cache, memory helpers, notifications, tray | |
+| `crates\app\ui\main.slint` | Main window: sidebar, filter row (~line 380 to 410), group headers (~415 to 470), unread row (~515 to 560), disabled Calendar button (~line 360) | `group-mode`, `group-by-domain` |
+| `crates\app\ui\widgets.slint` | `MailIcon` glyphs, `Tip`, `ToolButton`, `NeuChip` | `controlled` flag on `NeuChip` |
+| `crates\app\ui\compose.slint`, `manage.slint`, `theme.slint` | Compose window, manage dialogs, theme tokens | |
+| `vendor\litehtml\` | Vendored Rust binding for litehtml | |
+| `vendor\litehtml-sys\` | Vendored C++ litehtml with MSVC patches | `PATCHES.txt` lists local patches. Read before updating |
 
-- [x] On-demand full-body fetch (`BODY.PEEK[]`, 40 MiB limit) with a separate connection lane.
-- [x] Encrypted body cache (300 bodies) and a 4-page list cache of 50 rows.
-- [x] HTML and plain-text rendering with litehtml; viewport drawing; resize without reloading.
-- [x] Link confirmation, text selection and Ctrl+C copy.
-- [x] Remote images blocked by default; opt-in HTTPS loading with per-response and per-message limits.
-- [x] Archive, delete (to Trash; permanent from Trash), star.
+## 4. Phase 1 scope (implemented, unverified where noted)
 
-### 1D: Complete mail workflows
+- Accounts: Gmail OAuth (sign-in and account creation verified; refresh and restart pending),
+  Outlook OAuth (needs `PIGEONMAIL_MICROSOFT_CLIENT_ID` and live test), IMAP/SMTP with password or app password.
+- Sync: 30-day header sync, IDLE on Inbox with polling fallback, reconciliation, on-demand body fetch (40 MiB limit).
+- List and filters: unified inbox or folder, search (`/`), unread, starred, attachments, Group By 3-state,
+  select all, clear selection, move to Trash, multi-select.
+- Reader: HTML and text, remote images blocked by default, link confirmation, text selection, Ctrl+C.
+- Compose: Markdown with preview, SMTP STARTTLS 587, Sent copy, reply, reply all, forward.
+- Rules and labels with dry run.
+- Security: Credential Manager for secrets, SQLCipher database, `BODY.PEEK[]` reads, no secrets or bodies in logs.
 
-- [x] SMTP send over STARTTLS (port 587) with explicit errors and recovery of failed sends.
-- [x] Sent copy appended to the Sent folder; a failed copy is reported separately from the send.
-- [x] Compose with To/Cc, subject, Markdown formatting controls and a rendered preview.
-- [x] Reply, reply all and forward, with recipients and threading headers.
-- [x] Attachment picking (native dialog) with count and size limits; sanitized filenames.
-- [x] Attachment save to a chosen path, then an explicit confirmation before opening.
-- [x] Rule editing with a dry run against the latest 50 messages.
-- [x] Label management and display.
-- [x] Editable IMAP host/port and SMTP host settings.
+## 5. Phase 3: Calendar (restart guide)
 
-Starred is a filter, not a dedicated folder. The composer is Markdown with a preview, not an
-inline WYSIWYG editor; raw HTML and images are dropped and only http(s)/mailto links are kept.
+### Goal
 
-## Manual verification (Phase 1)
+Calendar with Google Calendar and CalDAV sync, local event storage with recurrence, calendar views,
+offline viewing, invitation responses, and reminders.
 
-These require a real mailbox or an interactive Windows session. No live or interactive
-verification has been recorded for the items below.
+### Hooks already in place
 
-### Mail accounts and sync
+- `crates\store\src\lib.rs` (~line 100): `-- Reserved for Phase 3 (Calendar)` and `events` table. Review the schema
+  before changing it; it has not been used by any code yet.
+- `crates\app\ui\main.slint` (~line 360): Calendar button, `enabled: false`, tooltip "Calendar arrives in Phase 2".
+  Enable it only when a calendar view exists.
 
-- [ ] Gmail sync, Inbox IDLE, opening cached and uncached messages, reconnects, archive/delete/star.
-- [ ] Outlook (Microsoft) OAuth sign-in with a configured client ID.
-- [ ] OAuth refresh after token expiry and across restarts.
-- [ ] Generic IMAP password login with a test account.
-- [ ] Reconciliation of server-side flag changes, moves and deletes for already-synced messages.
-- [ ] Multiple accounts syncing concurrently; offline search and cached reading; reconnect behavior.
-- [ ] Large-folder initial sync progress.
+### Suggested order
 
-### Sending and composing
+1. **Schema and store API** (`crates\store`): finalize `events` (recurrence rule, time zone, UID, etag, account id), add
+   query functions in `queries.rs`, add store tests.
+2. **Core types** (`crates\core`): event, recurrence and reminder types with no network or DB code.
+3. **Net sync** (`crates\net`): Google Calendar API and CalDAV fetchers, emitting new `SyncEvent` variants in `events.rs`.
+   Reuse the worker pattern in `worker.rs`. Keep writes going through the store-writer in `sync_bridge.rs`.
+4. **OAuth scopes**: request calendar scopes only when this phase starts. Update `oauth.rs` and document in README.
+5. **UI** (`crates\app\ui`): a new calendar view and sidebar toggle. Keep UI state bounded (see `app.rs` memory notes).
+6. **Reminders**: reuse `notify.rs`.
 
-- [ ] Send with attachments; Sent copy saved; failed-send recovery.
-- [ ] Reply, reply all and forward threading in a real mail client.
-- [ ] Attachment picker, save and open-confirmation flow.
+### Risks to keep in mind
 
-### Rules and labels
+- Recurrence expansion is easy to get wrong across time zones; test DST boundaries.
+- Calendar scopes are sensitive for Google verification; plan that before release.
+- Keep the mail-only memory targets in mind; a calendar view must not hold large event lists in RAM.
 
-- [ ] Rules firing on arrival against real messages.
-- [ ] Rule dry run against the latest 50 messages matches expectations.
-- [ ] Label create, rename, apply and display.
+## 6. Technical notes for agents
 
-### Reader and interactive UI
+- **Build (Windows):** dot-source `scripts\dev-env.ps1` in each new PowerShell session, then `cargo`.
+  Release build uses fat LTO and takes several minutes. A debug build takes about 11 to 14 minutes on a cold cache.
+- **Test:** `cargo test -p pigeonmail-app -p pigeonmail-core -p pigeonmail-net -p pigeonmail-render -p pigeonmail-store`.
+  The keyring round-trip test is `#[ignore]` and writes a Credential Manager entry: run it with `-- --ignored` only on purpose.
+- **Linker warnings:** `LNK4099` for `ossl_static.pdb` is harmless. Check for `test result:` lines, not exit code alone.
+- **Transient file errors in `target\`** have happened; retry before investigating.
+- **Slint:** `NeuChip` flips `active` itself unless `controlled` is true. `Tip` is a `PopupWindow` shown from `changed active`.
+  Tooltips need about one second of hover in the running app.
+- **Threading:** Tokio runs account workers; a single store-writer thread owns writes; the UI drains worker updates on a 150 ms timer.
+  The UI and writer use separate SQLCipher connections.
+- **Known small issue:** the `collapsed` set in `list_model.rs` is not cleared when Group By changes state, so a manual
+  sub-group flip can persist across states. Decide whether to clear it on state change.
+- **Data paths:** DB at `%APPDATA%\PigeonMail\mail.db` (override `PIGEONMAIL_DATA_DIR`). Keyring service `pigeonmail`.
+  Mailthin migration is in `crates\store\src\legacy.rs`.
+- **Never commit** credentials, tokens, keys, real mail, or `oauth-secrets\`.
 
-- [ ] Link click and confirmation; text selection and Ctrl+C with multiline and scrolled content.
-- [ ] Links within a selection; search; dialogs.
-- [ ] Remote-image opt-in: loads within limits, handles failures and blocks private/non-HTTPS URLs.
-- [ ] Interactive Windows layout at common window sizes, including the neumorphic UI.
+## 7. Open verification items
 
-## Performance and memory (Phase 1 targets)
+- [ ] Visual check of the filter row and tooltips in the running app (hover about one second).
+- [ ] Group By 3-state cycle: domain groups expanded, sub-groups folded, grouping off.
+- [ ] Gmail refresh and restart; Outlook sign-in with a client ID.
+- [ ] Live IMAP checks: sync, IDLE, body fetch, archive, delete, star, reconciliation.
+- [ ] Send with attachments and Sent copy; failed-send recovery.
+- [ ] Interactive checks: links, selection, dialogs, remote-image opt-in, window sizes.
+- [ ] Memory measurement of the release build (idle open, minimized, heavy operations) against the targets in README.
+- [ ] Installer, icon and CI; clean-machine install.
 
-The plan targets are 120 MB idle and 150 MB active RSS. They have **not** been verified. A
-previous debug process measured about 201 MiB private working set; that is not a release result.
+## 8. Proposed features (backlog, not started)
 
-- [ ] Measure the release build's private working set at idle, with a message open, while
-  scrolling and after closing it. Wait at least 60 seconds after a body download before the idle
-  measurement. Use the same mailbox, messages, window size and renderer; repeat with
-  `SLINT_BACKEND=winit-software`. Do not record message contents or credentials.
-- [ ] Measure cached and uncached open times separately (network fetch, store write, MIME parsing,
-  rendering) for small, large and attachment-heavy messages.
-- [ ] Compare results with the targets, documenting the exact Windows metric and workload.
-- [ ] If measurements exceed targets, investigate UI-thread MIME/HTML preparation and decoded-image
-  memory. Options: bounded low-priority prefetch, selective MIME-part downloads with on-demand
-  attachments. Preserve inline images, offline caching and privacy.
+Ideas for later phases. None is scheduled. Each row notes feasibility and constraints.
 
-Already implemented, not yet performance-validated: a separate body-download lane, folder and
-connection reuse, resize relayout without rereading the body, direct composition into the UI pixel
-buffer, and bounded, cancellable remote-image downloads.
+### Sending controls
 
-## Release readiness
+| Feature | Idea | Notes |
+| --- | --- | --- |
+| Scheduled send | Presets: 10, 15, 20, 30, 40 minutes, plus a custom time. | Store in an encrypted `outbox` table with `send_at`. A scheduler sends when due. Sending only happens while the app runs; overdue items send at next launch, after a prompt. Survives restart because the queue is in the database. |
+| Send on exit or restart | When the app closes with queued mail, ask: send now, keep queued, or cancel. | Needs the outbox above. Without a running app, nothing can send. A Windows background service or Task Scheduler entry would be a separate phase. |
+| Undo send | 5 to 30 second grace window before SMTP is contacted. | Cheapest high-value item. Only a delay before the send call. |
+| Outbox view | List queued and failed messages; edit, reschedule or cancel. | Shows state clearly, so scheduled and failed mail is never silent. |
+| Send status | Show "Queued", "Sending", "Sent to server", "Sent copy saved", "Failed". | Builds on the current Sent-copy reporting. |
 
-- [ ] Run the release executable against real mail and complete the performance checks above.
-- [ ] Add an installer, app icon and CI; verify clean-machine installation on supported Windows
-  versions.
-- [ ] macOS and Linux support: keyring configuration and build testing.
-- [ ] Provider setup and any required Google verification before general distribution.
-- [ ] Never commit credentials, tokens or real mail. Desktop binaries cannot keep embedded OAuth
-  client secrets confidential.
+### Snooze and reminders
 
-## Cleanup candidates
+| Feature | Idea | Notes |
+| --- | --- | --- |
+| Snooze | Hide a message until later today, tomorrow, next week, or a chosen time. | Local-only first: a `snoozed` table keyed by message id, cleared when due. Messages that come due while the app is closed reappear at next launch. Provider-side snooze is not standard across IMAP providers, so skip it. |
+| Follow-up reminder | For sent mail, remind if no reply by a chosen date. | Local reminder table. Match replies by thread headers (`In-Reply-To`, `References`). |
+| Attachment reminder | Warn when a draft mentions an attachment but has none. | Local text check on compose. Cheap and common. |
 
-Found during the review; not yet changed.
+### Read and delivery status
 
-- [ ] The `attachments` table in [store/src/lib.rs](./crates/store/src/lib.rs) has columns
-  (`inline_blob`, `encrypted_path`) that nothing writes or reads. Remove them or use them.
-- [ ] `argon2` and `chacha20poly1305` are declared in the workspace
-  [Cargo.toml](./Cargo.toml) but no crate uses them. Remove them if no planned feature needs them.
+| Feature | Idea | Notes |
+| --- | --- | --- |
+| Read receipt request | Add `Disposition-Notification-To` (RFC 8098) to outgoing mail. | The recipient's client decides whether to send a receipt, and many ignore or deny it. Show "requested", not "read". |
+| Read receipt display | Parse incoming `multipart/report` read receipts and show "Read by recipient" on the Sent item. | Only as reliable as the recipient's client. |
+| Delivery failure | Parse incoming bounce messages (DSN, `multipart/report`) and mark the Sent item as failed. | Reliable for bounces the server sends. Show the bounce reason. |
+| Read tracking pixels | **Not recommended.** | Conflicts with the app's privacy stance: remote images are blocked by default and tracking pixels are a privacy harm. Do not build this. Read receipts above are the honest alternative. |
 
-## Phase 2: Calendar and invitations (not started)
+### Industry-standard features
 
-- [ ] Google Calendar and CalDAV sync, storage of events, and recurrence.
-- [ ] Calendar views, offline viewing.
-- [ ] Invitation handling: responses reflected locally and on the server.
-- [ ] Reminders.
+| Feature | Idea | Notes |
+| --- | --- | --- |
+| Command palette | Ctrl+K to run any action or search by name. | Helps with a growing shortcut set. |
+| Search operators | `from:`, `to:`, `subject:`, `has:attachment`, `is:unread`, `before:`, `after:`. | Extends the existing FTS query in `crates\store\src\queries.rs`. |
+| Templates and signatures | Saved replies and a signature per account. | Local storage; no provider sync. |
+| Unsubscribe | Detect `List-Unsubscribe` and one-click unsubscribe (RFC 8058). | Only POST to the URL the sender provides, and confirm first. |
+| Phishing and link warnings | Flag links whose text and target domain differ. | Builds on the existing link confirmation. |
+| Smart folders | Saved searches or rule-based folders, such as "Newsletters". | Built on existing rules and search. |
+| Threads | Group replies by `References`/`In-Reply-To`. | Changes list model; plan carefully against the memory targets. |
+| Pin and mute | Pin important messages; mute a thread. | Local flags. |
+| Keyboard-only use and accessibility | Full keyboard navigation and screen-reader labels. | Check Slint accessibility support before promising it. |
+| Backup and import | Export the encrypted database and import mbox files. | Export must keep the encryption and not write keys to plain files. |
 
-The `events` table and a disabled Calendar UI placeholder exist, but they are not a calendar
-implementation. Request calendar OAuth scopes only when that functionality is built and its
-consent flow is designed.
+### Suggested order
 
-## Manual test checklist (quick run)
+1. Undo send and the outbox (foundation for scheduled send and status).
+2. Scheduled send with presets, then send-on-exit prompt.
+3. Snooze (local) and follow-up reminders.
+4. Read receipt request and display, plus bounce parsing.
+5. Search operators, command palette, templates and signatures.
 
-1. Build with `cargo build --release -p pigeonmail-app`; start `target\release\pigeonmail-app.exe`.
-2. Sign in to an account; confirm headers sync and the list populates.
-3. Open a cached and an uncached message; check the reader, links and selection.
-4. Archive, delete and star a message; confirm the change on the server (webmail).
-5. Reply, send a message with an attachment, and check the Sent folder.
-6. Save an attachment, decline the open prompt, then open it.
-7. Create a rule, run its dry run, and let a new message trigger it.
-8. Disconnect the network, confirm cached reading and search work, then reconnect.
-9. Record the Task Manager private working set at idle and with a message open.
+## 9. Commit guidance
+
+Commit only when asked. Use the Co-authored-by Copilot trailer:
+`Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>`.

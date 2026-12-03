@@ -2735,6 +2735,9 @@ pub fn run() -> Result<()> {
             None
         }
     };
+    // Closing hides the window to the tray, like minimize. Without a tray icon there is no way
+    // to bring the window back, so closing quits in that case.
+    let has_tray = tray.is_some();
     let window_timer = Timer::default();
     {
         let weak = ui.as_weak();
@@ -2775,9 +2778,10 @@ pub fn run() -> Result<()> {
         });
     }
 
-    // Closing the window quits the app; hiding to the tray must not end the event loop.
-    ui.window().on_close_requested(|| {
-        let _ = slint::quit_event_loop();
+    ui.window().on_close_requested(move || {
+        if !has_tray {
+            let _ = slint::quit_event_loop();
+        }
         slint::CloseRequestResponse::HideWindow
     });
     ui.show()?;

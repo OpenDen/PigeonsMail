@@ -34,11 +34,13 @@ export component ComposeDialog inherits Rectangle {
 
     width: 560px;
     height: 600px;
-    border-radius: 12px;
+    border-radius: 16px;
+    border-width: 1px;
+    border-color: Theme.border;
     background: Theme.surface;
-    drop-shadow-blur: 24px;
-    drop-shadow-offset-y: 6px;
-    drop-shadow-color: Theme.shadow-dark;
+    drop-shadow-blur: 32px;
+    drop-shadow-offset-y: 10px;
+    drop-shadow-color: Theme.shadow-dark.transparentize(0.75);
     clip: true;
 
     changed select-serial => {
@@ -47,11 +49,11 @@ export component ComposeDialog inherits Rectangle {
     }
 
     VerticalLayout {
-        padding: 16px;
+        padding: 18px;
         spacing: 8px;
 
         HorizontalLayout {
-            Text { text: "New message"; font-size: 15px; font-weight: 700; color: Theme.text; vertical-alignment: center; }
+            Text { text: "New message"; font-size: 17px; font-weight: 700; color: Theme.text; vertical-alignment: center; }
             Rectangle { }
             ToolButton { icon: "close"; tip: "Discard draft"; clicked => { root.discard(); } }
         }
@@ -81,7 +83,9 @@ export component ComposeDialog inherits Rectangle {
         Rectangle {
             vertical-stretch: 1;
             background: Theme.well;
-            border-radius: 8px;
+            border-radius: 12px;
+            border-width: 1px;
+            border-color: Theme.border;
             clip: true;
             ScrollView {
                 visible: !root.preview-mode;

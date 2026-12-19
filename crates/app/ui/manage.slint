@@ -50,8 +50,11 @@ export component ManageDialog inherits Rectangle {
     TouchArea { }
 
     NeuCard {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
         width: min(800px, root.width - 40px);
         height: min(620px, root.height - 40px);
+        border-radius: 18px;
 
         VerticalLayout {
             padding: 18px;
@@ -81,7 +84,7 @@ export component ManageDialog inherits Rectangle {
                 spacing: 8px;
                 Text { text: "Rules are evaluated in priority order for new mail. Dry-run tests the newest 50 cached messages."; color: Theme.text-dim; font-size: 12px; }
                 ListView {
-                    height: 92px;
+                    height: 104px;
                     for rule in root.rules: Rectangle {
                         height: 32px;
                         border-radius: 6px;

@@ -28,7 +28,6 @@ pigeonmail-net = { path = "crates/net" }
 rusqlite = { version = "0.32", features = ["bundled-sqlcipher-vendored-openssl", "backup"] }
 keyring = { version = "3.2", features = ["windows-native"] }
 argon2 = "0.5"
-chacha20poly1305 = "0.10"
 zeroize = { version = "1.8", features = ["derive"] }
 rand = "0.8"
 hex = "0.4"

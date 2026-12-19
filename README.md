@@ -134,7 +134,7 @@ Outside text inputs: `e` archive, `#` delete, `s` star, `/` search, Ctrl+C copy 
 
 - [ ] Installer, app icon and CI; clean-machine install on supported Windows versions.
 - [ ] Provider setup and any Google verification needed before general distribution.
-- [ ] Cleanup: remove the unused `attachments` columns (`inline_blob`, `encrypted_path`) and the unused `argon2` and `chacha20poly1305` dependencies, unless a planned feature needs them.
+- [ ] Cleanup: remove the unused `attachments` columns (`inline_blob`, `encrypted_path`) and the unused `argon2` dependencies, unless a planned feature needs them.
 
 ### Later
 
@@ -225,6 +225,15 @@ cargo build --release -p pigeonmail-app          # release (fat LTO; several min
 .\target\release\pigeonmail-app.exe
 ```
 
+From Command Prompt (`cmd.exe`), use the batch environment instead:
+
+```bat
+call scripts\dev-env.cmd
+cargo build --release -p pigeonmail-app
+```
+
+You can also run `mainExe.bat` to clean, build the release executable, and launch it.
+
 There is no installer yet. Close an older running instance before comparing a rebuilt version.
 
 ### Tests
@@ -258,7 +267,9 @@ Never commit credentials, tokens, keys or real mail, and do not place them in do
 
 | Symptom | Check |
 | --- | --- |
-| `cargo` not recognized, or OpenSSL cannot find Perl modules | Dot-source `scripts\dev-env.ps1`; verify the Rust and Strawberry Perl paths. |
+w| `cargo` not recognized | Rust is not installed. Install Rust stable with the MSVC toolchain from https://rustup.rs/, then reopen the terminal. |
+| PowerShell dot-sourcing syntax fails in Command Prompt | Run `call scripts\dev-env.cmd` instead of `. .\scripts\dev-env.ps1`. |
+| OpenSSL cannot find Perl modules | Load `scripts\dev-env.ps1` in PowerShell or `scripts\dev-env.cmd` in Command Prompt; verify Strawberry Perl is installed under `C:\Strawberry\perl`. |
 | Native litehtml/MSVC build errors | Confirm the local `litehtml-sys` patches are present; see `vendor/litehtml-sys/PATCHES.txt`. |
 | Google sign-in is not configured | Check the build-time secret file or the runtime override. Never print the secret. |
 | Microsoft sign-in is not configured | Set `PIGEONMAIL_MICROSOFT_CLIENT_ID`. |

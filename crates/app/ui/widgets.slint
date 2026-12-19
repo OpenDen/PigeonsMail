@@ -1,15 +1,15 @@
 import { Theme } from "theme.slint";
 
-// Raised surface: soft dark shadow lower-right and a light rim top-left.
+// Quiet elevated surface used to establish the main workspace regions.
 export component NeuCard inherits Rectangle {
     background: Theme.surface;
     border-radius: Theme.radius-card;
     border-width: 1px;
     border-color: Theme.border;
-    drop-shadow-blur: 12px;
-    drop-shadow-offset-x: 3px;
-    drop-shadow-offset-y: 4px;
-    drop-shadow-color: Theme.shadow-dark.transparentize(Theme.dark ? 0.1 : 0.5);
+    drop-shadow-blur: 22px;
+    drop-shadow-offset-x: 0px;
+    drop-shadow-offset-y: 5px;
+    drop-shadow-color: Theme.shadow-dark.transparentize(Theme.dark ? 0.55 : 0.88);
 }
 
 // Outline icons on a 24x24 grid, drawn as SVG-style paths (M, L, C, Z only) so they
@@ -160,8 +160,8 @@ export component TitleIconButton inherits Rectangle {
     callback clicked;
 
     width: 34px;
-    height: 30px;
-    border-radius: 9px;
+    height: 34px;
+    border-radius: 10px;
     border-width: 1px;
     background: (root.enabled && area.has-hover) ? Theme.well : transparent;
     border-color: (root.enabled && area.has-hover) ? Theme.accent.transparentize(0.5) : transparent;
@@ -211,7 +211,7 @@ export component ToolButton inherits Rectangle {
     height: 36px;
     min-width: root.compact ? 36px : label.preferred-width + 28px + (root.icon != "" ? 21px : 0px);
     max-width: root.compact ? 36px : 10000px;
-    border-radius: 18px;
+    border-radius: 10px;
     opacity: root.enabled ? 1 : 0.45;
     background: root.primary ? (area.pressed ? Theme.accent.darker(12%) : Theme.accent)
         : root.danger ? (area.has-hover ? Theme.danger.transparentize(0.7) : Theme.danger.transparentize(0.85))
@@ -229,8 +229,8 @@ export component ToolButton inherits Rectangle {
     animate background { duration: 120ms; }
 
     HorizontalLayout {
-        padding-left: root.compact ? 0px : 14px;
-        padding-right: root.compact ? 0px : 14px;
+        padding-left: root.compact ? 0px : 13px;
+        padding-right: root.compact ? 0px : 13px;
         spacing: 6px;
         alignment: center;
 
@@ -277,7 +277,7 @@ export component NeuChip inherits Rectangle {
 
     width: 36px;
     height: 36px;
-    border-radius: 18px;
+    border-radius: 10px;
     background: root.active ? Theme.accent-soft : Theme.surface;
     border-width: root.active ? 1.5px : 1px;
     border-color: root.active ? Theme.accent : Theme.shadow-light.transparentize(Theme.dark ? 0.3 : 0.0);
@@ -340,9 +340,9 @@ export component AccentSwatch inherits Rectangle {
     in property <bool> selected;
     callback clicked;
 
-    width: 18px;
-    height: 18px;
-    border-radius: 9px;
+    width: 16px;
+    height: 16px;
+    border-radius: 8px;
     background: root.swatch;
     border-width: root.selected ? 2px : 0px;
     border-color: Theme.text;
@@ -357,9 +357,9 @@ export component NeuSelect inherits Rectangle {
     in property <int> current: -1;
     callback selected(int);
 
-    height: 36px;
+    height: 38px;
     min-width: 200px;
-    border-radius: 18px;
+    border-radius: 10px;
     background: area.has-hover ? Theme.surface.brighter(Theme.dark ? 6% : 0%) : Theme.surface;
     border-width: 1px;
     border-color: Theme.border;
@@ -448,15 +448,15 @@ export component NeuField inherits Rectangle {
         input.focus();
     }
 
-    height: 34px;
+    height: 40px;
     background: Theme.well;
     border-radius: Theme.radius-control;
     border-width: 1.5px;
     border-color: input.has-focus ? Theme.accent : Theme.border;
 
     input := TextInput {
-        x: 10px;
-        width: parent.width - 20px;
+        x: 13px;
+        width: parent.width - 26px;
         height: parent.height;
         vertical-alignment: center;
         text <=> root.text;
@@ -468,8 +468,8 @@ export component NeuField inherits Rectangle {
         accepted => { root.accepted(); }
     }
     if root.text == "" && !input.has-focus: Text {
-        x: 10px;
-        width: parent.width - 20px;
+        x: 13px;
+        width: parent.width - 26px;
         height: parent.height;
         text: root.placeholder-text;
         color: Theme.text-dim;

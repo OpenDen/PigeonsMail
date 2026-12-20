@@ -50,7 +50,7 @@ verified against a real mailbox or interactively.
 
 - **Unified inbox** or a single folder, chosen from the sidebar. Done.
 - **Search** across the local database (full-text, shortcut `/`). Done.
-- **Icon filter row** (one line of circular buttons, each with a tooltip):
+- **Icon filter row** (one line of buttons, each with a tooltip):
   - **Group By**: three states per click:
     1. Domain groups with address sub-groups expanded.
     2. Address sub-groups folded.
@@ -100,6 +100,8 @@ verified against a real mailbox or interactively.
 
 ### Window and system
 
+- Compact toolbar with hover descriptions, light/dark mode and four accent colors. Icons use
+  Windows' Segoe Fluent Icons, falling back to Segoe MDL2 Assets when unavailable.
 - Collapsible sidebar with an icon-only mode.
 - Desktop notifications and a system tray icon. Closing or minimizing hides the window to the tray; use the tray icon's **Quit** entry to exit. Built, needs interactive test.
 - Bounded memory: at most 300 cached bodies, four pages of 50 list rows, and the open message only in the reader.

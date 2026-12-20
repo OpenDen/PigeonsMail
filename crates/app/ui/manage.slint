@@ -1,6 +1,6 @@
 import { ListView } from "std-widgets.slint";
 import { Theme } from "theme.slint";
-import { MacCloseButton, NeuCard, NeuField, NeuSelect, ToolButton } from "widgets.slint";
+import { NeuCard, NeuField, NeuSelect, TitleIconButton, ToolButton } from "widgets.slint";
 
 export struct ManageRule {
     id: int,
@@ -54,7 +54,7 @@ export component ManageDialog inherits Rectangle {
         y: (parent.height - self.height) / 2;
         width: min(800px, root.width - 40px);
         height: min(620px, root.height - 40px);
-        border-radius: 18px;
+        border-radius: Theme.radius-card;
 
         VerticalLayout {
             padding: 18px;
@@ -70,14 +70,14 @@ export component ManageDialog inherits Rectangle {
                     current: root.account-index;
                     selected(index) => { root.select-account(index); }
                 }
-                MacCloseButton { tip: "Close (Esc)"; clicked => { root.close(); } }
+                TitleIconButton { icon: "close"; tip: "Close (Esc)"; clicked => { root.close(); } }
             }
 
             HorizontalLayout {
                 spacing: 8px;
-                ToolButton { text: "Rules"; active: root.mode == 0; clicked => { root.mode = 0; } }
-                ToolButton { text: "Labels"; active: root.mode == 1; clicked => { root.mode = 1; } }
-                ToolButton { text: "Servers"; active: root.mode == 2; clicked => { root.mode = 2; } }
+                ToolButton { text: "Rules"; tip: "Create and test mail filters"; active: root.mode == 0; clicked => { root.mode = 0; } }
+                ToolButton { text: "Labels"; tip: "Manage local labels"; active: root.mode == 1; clicked => { root.mode = 1; } }
+                ToolButton { text: "Servers"; tip: "Manage account connection settings"; active: root.mode == 2; clicked => { root.mode = 2; } }
             }
 
             if root.mode == 0: VerticalLayout {
@@ -103,11 +103,13 @@ export component ManageDialog inherits Rectangle {
                     NeuField { text <=> root.rule-name; placeholder-text: "Rule name"; }
                     ToolButton {
                         text: root.rule-enabled ? "Enabled" : "Disabled";
+                        tip: root.rule-enabled ? "Disable this rule" : "Enable this rule";
                         active: root.rule-enabled;
                         clicked => { root.rule-enabled = !root.rule-enabled; }
                     }
                     ToolButton {
                         text: root.rule-match-all ? "Match all" : "Match any";
+                        tip: root.rule-match-all ? "Require every condition to match" : "Match when any condition matches";
                         active: root.rule-match-all;
                         clicked => { root.rule-match-all = !root.rule-match-all; }
                     }
@@ -122,10 +124,10 @@ export component ManageDialog inherits Rectangle {
                 }
                 HorizontalLayout {
                     spacing: 8px;
-                ToolButton { text: "New"; tip: "New rule"; clicked => { root.select-rule(-1); } }
-                ToolButton { text: "Save"; tip: "Save rule"; clicked => { root.save-rule(); } }
-                ToolButton { text: "Delete"; tip: "Delete rule"; danger: true; enabled: root.rule-id >= 0; clicked => { root.delete-rule(); } }
-                ToolButton { text: "Dry run"; tip: "Preview which messages the rule would match"; clicked => { root.dry-run(); } }
+                    ToolButton { text: "New"; tip: "New rule"; clicked => { root.select-rule(-1); } }
+                    ToolButton { text: "Save"; tip: "Save rule"; clicked => { root.save-rule(); } }
+                    ToolButton { text: "Delete"; tip: "Delete rule"; danger: true; enabled: root.rule-id >= 0; clicked => { root.delete-rule(); } }
+                    ToolButton { text: "Dry run"; tip: "Preview which messages the rule would match"; clicked => { root.dry-run(); } }
                 }
                 Text {
                     text: root.rule-preview;

@@ -1,67 +1,70 @@
 import { Theme } from "theme.slint";
 
-// Quiet elevated surface used to establish the main workspace regions.
+// Quiet surface used to establish the main workspace regions.
 export component NeuCard inherits Rectangle {
     background: Theme.surface;
     border-radius: Theme.radius-card;
     border-width: 1px;
     border-color: Theme.border;
-    drop-shadow-blur: 22px;
+    drop-shadow-blur: 8px;
     drop-shadow-offset-x: 0px;
-    drop-shadow-offset-y: 5px;
-    drop-shadow-color: Theme.shadow-dark.transparentize(Theme.dark ? 0.55 : 0.88);
+    drop-shadow-offset-y: 2px;
+    drop-shadow-color: Theme.shadow-dark.transparentize(Theme.dark ? 0.8 : 0.92);
 }
 
-// Outline icons on a 24x24 grid, drawn as SVG-style paths (M, L, C, Z only) so they
-// render the same on every backend and need no image assets.
+// Windows' built-in icon fonts share the same glyph assignments.
 export component MailIcon inherits Rectangle {
     in property <string> name;
     in property <color> tint: Theme.text;
     width: 16px;
     height: 16px;
 
-    pure function path-for(n: string) -> string {
-        if (n == "compose") { return "M4 20 L8.5 19 L19 8.5 L15.5 5 L5 15.5 Z M14 6.5 L17.5 10"; }
-        if (n == "settings") { return "M4 7 L20 7 M4 17 L20 17 M9 4 L9 10 M15 14 L15 20"; }
-        if (n == "theme") { return "M12 4 C16.4183 4 20 7.5817 20 12 C20 16.4183 16.4183 20 12 20 C7.5817 20 4 16.4183 4 12 C4 7.5817 7.5817 4 12 4 Z"; }
-        if (n == "sync") { return "M20 12 C20 16.4 16.4 20 12 20 C8.2 20 5 17.3 4.2 13.7 M4 12 C4 7.6 7.6 4 12 4 C15.8 4 19 6.7 19.8 10.3 M19.8 4.5 L19.8 10.3 L14 10.3 M4.2 19.5 L4.2 13.7 L10 13.7"; }
-        if (n == "layout") { return "M4 5 L20 5 L20 19 L4 19 Z M9 5 L9 19"; }
-        if (n == "reply") { return "M10 7 L4 12 L10 17 M4 12 L15 12 C18 12 20 14 20 18"; }
-        if (n == "forward") { return "M14 7 L20 12 L14 17 M20 12 L9 12 C6 12 4 14 4 18"; }
-        if (n == "archive") { return "M3 5 L21 5 L21 9 L3 9 Z M5 9 L5 20 L19 20 L19 9 M9 13 L15 13"; }
-        if (n == "trash") { return "M4 7 L20 7 M9 7 L9 4 L15 4 L15 7 M6 7 L7 20 L17 20 L18 7"; }
-        if (n == "star") { return "M12 3 L14.9 9 L21.5 9.8 L16.6 14.3 L17.9 20.8 L12 17.5 L6.1 20.8 L7.4 14.3 L2.5 9.8 L9.1 9 Z"; }
-        if (n == "tray") { return "M3 13 L6 5 L18 5 L21 13 L21 19 L3 19 Z M3 13 L8 13 L9 16 L15 16 L16 13 L21 13"; }
-        if (n == "send") { return "M3 11 L21 4 L14 20 L11 13 Z M11 13 L21 4"; }
-        if (n == "doc") { return "M6 3 L14 3 L19 8 L19 21 L6 21 Z M14 3 L14 8 L19 8 M9 13 L16 13 M9 17 L16 17"; }
-        if (n == "stack") { return "M3 8 L12 4 L21 8 L12 12 Z M3 12 L12 16 L21 12 M3 16 L12 20 L21 16"; }
-        if (n == "warning") { return "M12 4 L21 19 L3 19 Z M12 10 L12 14 M12 16 L12 17"; }
-        if (n == "tag") { return "M4 4 L12 4 L20 12 L12 20 L4 12 Z M8 8 L8 8.01"; }
-        if (n == "folder") { return "M3 6 L9 6 L11 8 L21 8 L21 19 L3 19 Z"; }
-        if (n == "mail") { return "M3 6 L21 6 L21 18 L3 18 Z M3 6 L12 13 L21 6"; }
-        if (n == "attach") { return "M15 7 L8.5 13.5 C7.5 14.5 7.5 16 8.5 17 C9.5 18 11 18 12 17 L18.5 10.5 C20.5 8.5 20.5 5.5 18.5 3.5 C16.5 1.5 13.5 1.5 11.5 3.5 L5 10 C2.5 12.5 2.5 16.5 5 19 C7.5 21.5 11.5 21.5 14 19 L20 13"; }
-        if (n == "chevron-down") { return "M6 9 L12 15 L18 9"; }
-        if (n == "chevron-right") { return "M9 6 L15 12 L9 18"; }
-        if (n == "arrow-left") { return "M19 12 L5 12 M11 6 L5 12 L11 18"; }
-        if (n == "close") { return "M6 6 L18 18 M18 6 L6 18"; }
-        if (n == "plus") { return "M12 5 L12 19 M5 12 L19 12"; }
-        if (n == "check") { return "M5 12.5 L10 17 L19 7"; }
-        if (n == "indent") { return "M3 6 L21 6 M9 12 L21 12 M9 18 L21 18 M3 9.5 L6 12 L3 14.5"; }
-        if (n == "menu") { return "M4 6 L20 6 M4 12 L20 12 M4 18 L20 18"; }
-        if (n == "select-all") { return "M2 12.5 L6 16.5 L13 8.5 M11 12.5 L15 16.5 L22 8.5"; }
-        if (n == "clear") { return "M4 4 L20 4 L20 20 L4 20 Z M8.5 8.5 L15.5 15.5 M15.5 8.5 L8.5 15.5"; }
+    pure function glyph-for(n: string) -> string {
+        if (n == "compose") { return "\u{e70f}"; }
+        if (n == "settings") { return "\u{e713}"; }
+        if (n == "theme-light") { return "\u{e706}"; }
+        if (n == "theme-dark") { return "\u{e708}"; }
+        if (n == "sync") { return "\u{e72c}"; }
+        if (n == "layout") { return "\u{e90c}"; }
+        if (n == "calendar") { return "\u{e787}"; }
+        if (n == "reply") { return "\u{e8ca}"; }
+        if (n == "reply-all") { return "\u{e8c2}"; }
+        if (n == "forward") { return "\u{e89c}"; }
+        if (n == "archive") { return "\u{e7b8}"; }
+        if (n == "trash") { return "\u{e74d}"; }
+        if (n == "star") { return "\u{e734}"; }
+        if (n == "tray") { return "\u{e715}"; }
+        if (n == "send") { return "\u{e724}"; }
+        if (n == "doc") { return "\u{e7c3}"; }
+        if (n == "stack") { return "\u{f168}"; }
+        if (n == "warning") { return "\u{e7ba}"; }
+        if (n == "tag") { return "\u{e8ec}"; }
+        if (n == "folder") { return "\u{e8b7}"; }
+        if (n == "mail") { return "\u{e715}"; }
+        if (n == "search") { return "\u{e721}"; }
+        if (n == "attach") { return "\u{e723}"; }
+        if (n == "chevron-down") { return "\u{e70d}"; }
+        if (n == "chevron-right") { return "\u{e76c}"; }
+        if (n == "arrow-left") { return "\u{e72b}"; }
+        if (n == "close") { return "\u{e711}"; }
+        if (n == "plus") { return "\u{e710}"; }
+        if (n == "check") { return "\u{e73e}"; }
+        if (n == "indent") { return "\u{e8cb}"; }
+        if (n == "menu") { return "\u{e700}"; }
+        if (n == "select-all") { return "\u{e8b3}"; }
+        if (n == "clear") { return "\u{e8e6}"; }
         return "";
     }
 
-    Path {
+    Text {
         width: root.width;
         height: root.height;
-        viewbox-width: 24;
-        viewbox-height: 24;
-        commands: root.path-for(root.name);
-        stroke: root.tint;
-        stroke-width: 1.6px;
-        fill: transparent;
+        text: root.glyph-for(root.name);
+        font-family: Theme.icon-font;
+        font-size: root.width;
+        color: root.tint;
+        horizontal-alignment: center;
+        vertical-alignment: center;
     }
 }
 
@@ -81,42 +84,6 @@ export component Avatar inherits Rectangle {
         font-weight: 700;
         horizontal-alignment: center;
         vertical-alignment: center;
-    }
-}
-
-// Hover tooltip. Shown as a popup window so it always draws above sibling controls and is
-// never clipped by its container. Position it relative to its host, like NeuSelect's popup.
-export component Tip inherits PopupWindow {
-    in property <string> text;
-    in property <bool> active;
-
-    close-policy: PopupClosePolicy.no-auto-close;
-    changed active => {
-        if (root.active && root.text != "") {
-            root.show();
-        } else {
-            root.close();
-        }
-    }
-
-    width: label.preferred-width + 16px;
-    height: 24px;
-
-    Rectangle {
-        background: Theme.surface;
-        border-radius: 7px;
-        border-width: 1px;
-        border-color: Theme.border;
-
-        label := Text {
-            width: parent.width;
-            height: parent.height;
-            text: root.text;
-            font-size: 11px;
-            color: Theme.text;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-        }
     }
 }
 
@@ -145,10 +112,10 @@ export component MacCloseButton inherits Rectangle {
             opacity: area.has-hover ? 1 : 0;
         }
     }
-    Tip { x: (root.width - self.width) / 2; y: root.height + 6px; text: root.tip; active: area.has-hover; }
     area := TouchArea {
         clicked => { root.clicked(); }
     }
+    if root.tip != "": Tooltip { text: @markdown("\{root.tip}"); }
 }
 
 // Mini icon button for the top bar. Glyph-based so it needs no image assets.
@@ -175,11 +142,11 @@ export component TitleIconButton inherits Rectangle {
         tint: root.active ? Theme.accent : Theme.text;
         opacity: root.enabled ? 1 : 0.35;
     }
-    Tip { x: (root.width - self.width) / 2; y: root.height + 6px; text: root.tip; active: area.has-hover; }
     area := TouchArea {
         enabled: root.enabled;
         clicked => { root.clicked(); }
     }
+    if root.tip != "": Tooltip { text: @markdown("\{root.tip}"); }
 }
 
 // Inset surface for selected rows and wells. Slint has no inset shadow, so a darker fill
@@ -191,8 +158,7 @@ export component NeuWell inherits Rectangle {
     border-color: Theme.shadow-dark.transparentize(0.4);
 }
 
-// Raised pill button. Pressed or active sinks into the well colour. Primary and active
-// states get a neon border and glow in the chosen accent.
+// Compact button with distinct primary, selected, and destructive states.
 export component ToolButton inherits Rectangle {
     in property <string> text;
     in property <bool> enabled: true;
@@ -207,50 +173,48 @@ export component ToolButton inherits Rectangle {
 
     property <bool> sunken: area.pressed || root.active;
     property <bool> neon: root.primary || (root.active && root.enabled);
+    property <bool> icon-only: root.compact || (root.text == "" && root.icon != "");
+    property <string> tooltip-text: root.tip != "" ? root.tip : root.text;
 
     height: 36px;
-    min-width: root.compact ? 36px : label.preferred-width + 28px + (root.icon != "" ? 21px : 0px);
-    max-width: root.compact ? 36px : 10000px;
-    border-radius: 10px;
+    min-width: root.icon-only ? 36px : label.preferred-width + 28px + (root.icon != "" ? 21px : 0px);
+    max-width: root.icon-only ? 36px : 10000px;
+    border-radius: Theme.radius-control;
     opacity: root.enabled ? 1 : 0.45;
     background: root.primary ? (area.pressed ? Theme.accent.darker(12%) : Theme.accent)
-        : root.danger ? (area.has-hover ? Theme.danger.transparentize(0.7) : Theme.danger.transparentize(0.85))
-        : root.sunken ? Theme.well
-        : (area.has-hover ? Theme.surface.brighter(Theme.dark ? 6% : 0%) : Theme.surface);
-    border-width: root.neon || root.danger ? 1.5px : 1px;
-    border-color: root.danger ? Theme.danger
-        : root.neon ? Theme.accent
-        : root.sunken ? Theme.border
-        : Theme.border;
-    drop-shadow-blur: root.neon ? 14px : (root.enabled && !root.sunken && !root.danger ? 8px : 0px);
-    drop-shadow-offset-x: root.neon ? 0px : 2px;
-    drop-shadow-offset-y: root.neon ? 0px : 3px;
-    drop-shadow-color: root.neon ? Theme.accent-glow : Theme.shadow-dark.transparentize(Theme.dark ? 0.2 : 0.5);
+        : root.danger && root.enabled ? (area.has-hover ? Theme.danger.transparentize(0.85) : transparent)
+        : root.active ? Theme.accent-soft
+        : root.sunken || area.has-hover ? Theme.well
+        : root.icon-only ? transparent : Theme.surface;
+    border-width: 1px;
+    border-color: root.danger && root.enabled ? Theme.danger.transparentize(0.65)
+        : root.neon ? Theme.accent.transparentize(root.primary ? 0 : 0.55)
+        : root.icon-only ? transparent : Theme.border;
     animate background { duration: 120ms; }
 
     HorizontalLayout {
-        padding-left: root.compact ? 0px : 13px;
-        padding-right: root.compact ? 0px : 13px;
-        spacing: 6px;
+        padding-left: root.icon-only ? 0px : 13px;
+        padding-right: root.icon-only ? 0px : 13px;
+        spacing: root.icon-only ? 0px : 6px;
         alignment: center;
 
         // Layouts pin fixed-height children to the top, so the icon sits in a full-height slot and centers itself.
         if root.icon != "": Rectangle {
-            width: root.compact ? 20px : 15px;
+            width: 16px;
             MailIcon {
                 name: root.icon;
-                width: root.compact ? 20px : 15px;
+                width: 16px;
                 height: self.width;
                 y: (parent.height - self.height) / 2;
                 tint: root.primary ? Theme.accent-ink
-                    : root.danger ? Theme.danger
+                    : root.danger && root.enabled ? Theme.danger
                     : root.active ? Theme.accent : Theme.text;
             }
         }
         label := Text {
-            text: root.compact ? "" : root.text;
+            text: root.icon-only ? "" : root.text;
             color: root.primary ? Theme.accent-ink
-                : root.danger ? Theme.danger
+                : root.danger && root.enabled ? Theme.danger
                 : root.active ? Theme.accent : Theme.text;
             font-size: 13px;
             font-weight: root.neon || root.danger ? 600 : 500;
@@ -258,15 +222,15 @@ export component ToolButton inherits Rectangle {
             vertical-alignment: center;
         }
     }
-    Tip { x: (root.width - self.width) / 2; y: root.height + 6px; text: root.tip; active: area.has-hover; }
     area := TouchArea {
         enabled: root.enabled;
         clicked => { root.clicked(); }
     }
+    if root.tooltip-text != "": Tooltip { text: @markdown("\{root.tooltip-text}"); }
 }
 
 
-// Icon-only toggle for filters: a raised circle when off, neon-outlined when on. The tip names it.
+// Icon-only toggle for filters.
 export component NeuChip inherits Rectangle {
     in property <string> icon;
     in property <string> tip;
@@ -277,14 +241,10 @@ export component NeuChip inherits Rectangle {
 
     width: 36px;
     height: 36px;
-    border-radius: 10px;
-    background: root.active ? Theme.accent-soft : Theme.surface;
-    border-width: root.active ? 1.5px : 1px;
-    border-color: root.active ? Theme.accent : Theme.shadow-light.transparentize(Theme.dark ? 0.3 : 0.0);
-    drop-shadow-blur: root.active ? 10px : 6px;
-    drop-shadow-offset-x: root.active ? 0px : 3px;
-    drop-shadow-offset-y: root.active ? 0px : 3px;
-    drop-shadow-color: root.active ? Theme.accent-glow : Theme.shadow-dark.transparentize(0.4);
+    border-radius: Theme.radius-control;
+    background: root.active ? Theme.accent-soft : (area.has-hover ? Theme.well : transparent);
+    border-width: 1px;
+    border-color: root.active ? Theme.accent.transparentize(0.55) : transparent;
     animate background { duration: 120ms; }
 
     MailIcon {
@@ -295,7 +255,6 @@ export component NeuChip inherits Rectangle {
         y: (root.height - self.height) / 2;
         tint: root.active ? Theme.accent : Theme.text;
     }
-    Tip { x: (root.width - self.width) / 2; y: root.height + 6px; text: root.tip; active: area.has-hover; }
     area := TouchArea {
         clicked => {
             if (!root.controlled) {
@@ -304,40 +263,14 @@ export component NeuChip inherits Rectangle {
             root.toggled();
         }
     }
+    if root.tip != "": Tooltip { text: @markdown("\{root.tip}"); }
 }
 
-// Sliding switch used for the light/dark theme toggle.
-export component NeuSwitch inherits Rectangle {
-    in property <bool> checked;
-    callback toggled;
-
-    width: 52px;
-    height: 28px;
-    border-radius: 14px;
-    background: root.checked ? Theme.accent-soft : Theme.well;
-    border-width: root.checked ? 1.5px : 1px;
-    border-color: root.checked ? Theme.accent : Theme.shadow-dark.transparentize(0.4);
-    drop-shadow-blur: root.checked ? 10px : 0px;
-    drop-shadow-color: Theme.accent-glow;
-
-    knob := Rectangle {
-        width: 22px;
-        height: 22px;
-        y: 3px;
-        x: root.checked ? root.width - self.width - 3px : 3px;
-        border-radius: 11px;
-        background: root.checked ? Theme.accent : Theme.surface;
-        animate x { duration: 150ms; easing: ease-in-out; }
-    }
-    TouchArea {
-        clicked => { root.toggled(); }
-    }
-}
-
-// Round swatch for choosing the neon accent colour.
+// Round swatch for choosing the accent colour.
 export component AccentSwatch inherits Rectangle {
     in property <color> swatch;
     in property <bool> selected;
+    in property <string> tip;
     callback clicked;
 
     width: 16px;
@@ -346,27 +279,22 @@ export component AccentSwatch inherits Rectangle {
     background: root.swatch;
     border-width: root.selected ? 2px : 0px;
     border-color: Theme.text;
-    drop-shadow-blur: root.selected ? 10px : 0px;
-    drop-shadow-color: root.swatch;
-    TouchArea { clicked => { root.clicked(); } }
+    area := TouchArea { clicked => { root.clicked(); } }
+    if root.tip != "": Tooltip { text: @markdown("\{root.tip}"); }
 }
 
-// Pill dropdown. The list opens in a popup below the control and highlights the chosen entry.
+// The list opens in a popup below the control and highlights the chosen entry.
 export component NeuSelect inherits Rectangle {
     in property <[string]> options;
     in property <int> current: -1;
     callback selected(int);
 
     height: 38px;
-    min-width: 200px;
-    border-radius: 10px;
-    background: area.has-hover ? Theme.surface.brighter(Theme.dark ? 6% : 0%) : Theme.surface;
+    min-width: 0px;
+    border-radius: Theme.radius-control;
+    background: area.has-hover ? Theme.well : Theme.surface;
     border-width: 1px;
     border-color: Theme.border;
-    drop-shadow-blur: 8px;
-    drop-shadow-offset-x: 2px;
-    drop-shadow-offset-y: 3px;
-    drop-shadow-color: Theme.shadow-dark.transparentize(Theme.dark ? 0.2 : 0.5);
 
     Text {
         x: 16px;
@@ -396,18 +324,18 @@ export component NeuSelect inherits Rectangle {
 
         Rectangle {
             background: Theme.surface;
-            border-radius: 16px;
+            border-radius: Theme.radius-card;
             border-width: 1px;
             border-color: Theme.border;
             drop-shadow-blur: 16px;
             drop-shadow-offset-y: 6px;
-            drop-shadow-color: Theme.shadow-dark.transparentize(Theme.dark ? 0.1 : 0.4);
+            drop-shadow-color: Theme.shadow-dark.transparentize(0.8);
 
             VerticalLayout {
                 padding: 6px;
                 for option[index] in root.options: Rectangle {
                     height: 36px;
-                    border-radius: 11px;
+                    border-radius: Theme.radius-control;
                     background: index == root.current ? Theme.accent-soft : (item-area.has-hover ? Theme.well : transparent);
 
                     Text {
@@ -440,6 +368,7 @@ export component NeuSelect inherits Rectangle {
 export component NeuField inherits Rectangle {
     in-out property <string> text;
     in property <string> placeholder-text;
+    in property <string> leading-icon;
     in property <bool> password: false;
     callback edited(string);
     callback accepted();
@@ -449,14 +378,21 @@ export component NeuField inherits Rectangle {
     }
 
     height: 40px;
-    background: Theme.well;
+    background: Theme.paper;
     border-radius: Theme.radius-control;
-    border-width: 1.5px;
+    border-width: 1px;
     border-color: input.has-focus ? Theme.accent : Theme.border;
 
+    if root.leading-icon != "": MailIcon {
+        x: 12px;
+        y: (parent.height - self.height) / 2;
+        name: root.leading-icon;
+        tint: Theme.text-dim;
+    }
+
     input := TextInput {
-        x: 13px;
-        width: parent.width - 26px;
+        x: root.leading-icon != "" ? 36px : 13px;
+        width: parent.width - self.x - 13px;
         height: parent.height;
         vertical-alignment: center;
         text <=> root.text;
@@ -468,8 +404,8 @@ export component NeuField inherits Rectangle {
         accepted => { root.accepted(); }
     }
     if root.text == "" && !input.has-focus: Text {
-        x: 13px;
-        width: parent.width - 26px;
+        x: root.leading-icon != "" ? 36px : 13px;
+        width: parent.width - self.x - 13px;
         height: parent.height;
         text: root.placeholder-text;
         color: Theme.text-dim;

@@ -1,6 +1,6 @@
 import { Button, ListView, Palette } from "std-widgets.slint";
 import { Theme } from "theme.slint";
-import { AccentSwatch, Avatar, MailIcon, NeuCard, NeuChip, NeuField, NeuSelect, NeuSwitch, Tip, TitleIconButton, ToolButton } from "widgets.slint";
+import { AccentSwatch, Avatar, MailIcon, NeuCard, NeuChip, NeuField, NeuSelect, TitleIconButton, ToolButton } from "widgets.slint";
 import { ComposeAttachment, ComposeDialog } from "compose.slint";
 import { ManageDialog, ManageLabel, ManageRule } from "manage.slint";
 
@@ -45,6 +45,8 @@ export component MainWindow inherits Window {
     min-width: 1040px;
     min-height: 560px;
     background: Theme.background;
+    in property <string> icon-font: "Segoe MDL2 Assets";
+    changed icon-font => { Theme.icon-font = root.icon-font; }
 
     // Sidebar
     in property <[SidebarItem]> sidebar;
@@ -187,9 +189,6 @@ export component MainWindow inherits Window {
     callback email-edited(string);
 
     in-out property <bool> show-remove-account: false;
-    in-out property <string> folder-tip;
-    in-out property <length> folder-tip-y: 0px;
-    in-out property <bool> folder-tip-active: false;
     in-out property <int> remove-account-id: -1;
     in-out property <string> remove-account-email;
     callback remove-account(int);
@@ -235,6 +234,7 @@ export component MainWindow inherits Window {
             // ---------------- Top bar ----------------
             NeuCard {
                 height: 62px;
+                background: @linear-gradient(100deg, Theme.sidebar-start, Theme.sidebar-end);
                 border-radius: 0px;
                 border-width: 0px;
                 drop-shadow-blur: 0px;
@@ -247,7 +247,6 @@ export component MainWindow inherits Window {
                         padding-left: 18px;
                         padding-right: 18px;
                         spacing: 10px;
-                        alignment: start;
 
                         Image {
                             source: @image-url("../../../Assets/PigeonMail.png");
@@ -256,6 +255,7 @@ export component MainWindow inherits Window {
                             image-fit: contain;
                         }
                         VerticalLayout {
+                            width: 118px;
                             spacing: 1px;
                             Text {
                                 text: "PigeonMail";
@@ -270,20 +270,29 @@ export component MainWindow inherits Window {
                                 color: Theme.text-dim;
                             }
                         }
-                        TitleIconButton { icon: "menu"; tip: root.sidebar-open ? "Hide folders panel" : "Show folders panel"; clicked => { root.sidebar-open = !root.sidebar-open; } }
+                        TitleIconButton { icon: "layout"; tip: root.sidebar-open ? "Hide folders panel" : "Show folders panel"; clicked => { root.sidebar-open = !root.sidebar-open; } }
                         Rectangle { horizontal-stretch: 1; }
-                        AccentSwatch { swatch: Theme.accent-palette[0]; selected: Theme.accent-index == 0; clicked => { Theme.accent-index = 0; } }
-                        AccentSwatch { swatch: Theme.accent-palette[1]; selected: Theme.accent-index == 1; clicked => { Theme.accent-index = 1; } }
-                        AccentSwatch { swatch: Theme.accent-palette[2]; selected: Theme.accent-index == 2; clicked => { Theme.accent-index = 2; } }
-                        AccentSwatch { swatch: Theme.accent-palette[3]; selected: Theme.accent-index == 3; clicked => { Theme.accent-index = 3; } }
-                        NeuSwitch {
-                            checked: Theme.dark;
-                            toggled => {
+                        Rectangle {
+                            width: 91px;
+                            height: 36px;
+                            AccentSwatch { x: 0px; y: (parent.height - self.height) / 2; tip: "Indigo accent"; swatch: Theme.accent-palette[0]; selected: Theme.accent-index == 0; clicked => { Theme.accent-index = 0; } }
+                            AccentSwatch { x: 25px; y: (parent.height - self.height) / 2; tip: "Violet accent"; swatch: Theme.accent-palette[1]; selected: Theme.accent-index == 1; clicked => { Theme.accent-index = 1; } }
+                            AccentSwatch { x: 50px; y: (parent.height - self.height) / 2; tip: "Coral accent"; swatch: Theme.accent-palette[2]; selected: Theme.accent-index == 2; clicked => { Theme.accent-index = 2; } }
+                            AccentSwatch { x: 75px; y: (parent.height - self.height) / 2; tip: "Emerald accent"; swatch: Theme.accent-palette[3]; selected: Theme.accent-index == 3; clicked => { Theme.accent-index = 3; } }
+                        }
+                        TitleIconButton {
+                            icon: Theme.dark ? "theme-light" : "theme-dark";
+                            tip: Theme.dark ? "Switch to light theme" : "Switch to dark theme";
+                            clicked => {
                                 Theme.dark = !Theme.dark;
                                 Palette.color-scheme = Theme.dark ? ColorScheme.dark : ColorScheme.light;
                             }
                         }
-                        Rectangle { width: 6px; }
+                        Rectangle {
+                            width: 1px;
+                            height: 22px;
+                            background: Theme.border;
+                        }
                         TitleIconButton { icon: "compose"; tip: "New message (c)"; clicked => { root.compose-new(); } }
                         TitleIconButton { icon: "settings"; tip: "Manage rules, labels and servers"; clicked => { root.manage-open(); keys.focus(); } }
                         TitleIconButton { icon: "sync"; tip: "Sync now"; clicked => { root.refresh(); } }
@@ -300,32 +309,34 @@ export component MainWindow inherits Window {
                 // ---------------- Sidebar ----------------
                 sidebar-card := NeuCard {
                     width: root.sidebar-open ? 212px : 60px;
+                    background: @linear-gradient(145deg, Theme.sidebar-start, Theme.sidebar-end);
+                    border-color: Theme.border;
 
                     VerticalLayout {
                         padding: 12px;
                         spacing: 10px;
 
-                        ToolButton {
-                            text: "New message";
-                            compact: !root.sidebar-open;
-                            icon: "compose";
-                            tip: "New message (c)";
-                            primary: true;
-                            clicked => { root.compose-new(); }
-                        }
-
-                        if root.sidebar-open: NeuSelect {
-                            options: root.inbox-names;
-                            current: root.inbox-index;
-                            selected(i) => { keys.focus(); root.select-inbox(i); }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            if root.sidebar-open: NeuSelect {
+                                options: root.inbox-names;
+                                current: root.inbox-index;
+                                selected(i) => { keys.focus(); root.select-inbox(i); }
+                            }
+                            ToolButton {
+                                compact: true;
+                                icon: "compose";
+                                tip: "New message (c)";
+                                clicked => { root.compose-new(); }
+                            }
                         }
                         ListView {
                             for item in root.sidebar: row := Rectangle {
                                 width: root.sidebar-open ? 188px : 36px;
                                 height: 38px;
-                                border-radius: 10px;
-                                background: root.selected-folder == item.folder-id ? Theme.accent-soft
-                                    : (sidebar-row-area.has-hover ? Theme.well : transparent);
+                                border-radius: Theme.radius-control;
+                                background: root.selected-folder == item.folder-id ? Theme.surface
+                                    : (sidebar-row-area.has-hover ? Theme.surface.transparentize(0.45) : transparent);
                                 border-width: 0px;
 
                                 HorizontalLayout {
@@ -335,7 +346,7 @@ export component MainWindow inherits Window {
                                     Rectangle {
                                         width: 15px;
                                         MailIcon {
-                                            name: item.icon;
+                                            name: item.kind == 0 ? "tray" : item.icon;
                                             width: 15px;
                                             height: 15px;
                                             y: (parent.height - self.height) / 2;
@@ -359,23 +370,34 @@ export component MainWindow inherits Window {
                                     }
                                 }
                                 sidebar-row-area := TouchArea {
-                                    changed has-hover => {
-                                        root.folder-tip-active = self.has-hover;
-                                        root.folder-tip = item.title;
-                                        root.folder-tip-y = row.absolute-position.y;
-                                    }
                                     clicked => {
                                         keys.focus();
                                         root.select-folder(item.folder-id);
                                     }
                                 }
+                                if !root.sidebar-open: Tooltip { text: @markdown("\{item.title}"); }
                             }
                         }
 
-                        VerticalLayout {
-                            spacing: 8px;
-
-                            ToolButton { compact: !root.sidebar-open; text: "Calendar"; icon: "layout"; tip: "Calendar arrives in Phase 2"; enabled: false; }
+                        Rectangle {
+                            height: 36px;
+                            opacity: 0.55;
+                            MailIcon {
+                                x: 10px;
+                                y: (parent.height - self.height) / 2;
+                                name: "calendar";
+                                tint: Theme.text-dim;
+                            }
+                            if root.sidebar-open: Text {
+                                x: 34px;
+                                width: parent.width - 34px;
+                                height: parent.height;
+                                text: "Calendar";
+                                font-size: 13px;
+                                color: Theme.text-dim;
+                                vertical-alignment: center;
+                            }
+                            Tooltip { text: @markdown("Calendar is not available yet"); }
                         }
                     }
                 }
@@ -390,6 +412,7 @@ export component MainWindow inherits Window {
 
                         search := NeuField {
                             placeholder-text: "Search mail ( / )";
+                            leading-icon: "search";
                             text <=> root.search-text;
                             edited(t) => { root.search-changed(t); }
                             accepted => { keys.focus(); }
@@ -414,7 +437,7 @@ export component MainWindow inherits Window {
                             }
                         }
 
-                        // All filters and bulk actions share one row of icon-only circles.
+                        // All filters and bulk actions share one row of icon-only controls.
                         HorizontalLayout {
                             spacing: 6px;
                             alignment: start;
@@ -433,19 +456,19 @@ export component MainWindow inherits Window {
                             }
                             NeuChip {
                                 icon: "mail";
-                                tip: "Show unread only";
+                                tip: root.filter-unread ? "Show all messages" : "Show unread only";
                                 active <=> root.filter-unread;
                                 toggled => { keys.focus(); root.filters-changed(); }
                             }
                             NeuChip {
                                 icon: "star";
-                                tip: "Show starred only";
+                                tip: root.filter-starred ? "Show unstarred and starred messages" : "Show starred only";
                                 active <=> root.filter-starred;
                                 toggled => { keys.focus(); root.filters-changed(); }
                             }
                             NeuChip {
                                 icon: "attach";
-                                tip: "Show messages with attachments";
+                                tip: root.filter-attachments ? "Show messages with or without attachments" : "Show messages with attachments";
                                 active <=> root.filter-attachments;
                                 toggled => { keys.focus(); root.filters-changed(); }
                             }
@@ -515,9 +538,9 @@ export component MainWindow inherits Window {
                                 }
                                 if !m.domain-collapsed && !m.address-collapsed: Rectangle {
                                 height: 78px;
-                                border-radius: 12px;
+                                border-radius: Theme.radius-control;
                                 border-width: root.selected-message == m.id ? 1px : 0px;
-                                border-color: Theme.accent.transparentize(0.45);
+                                border-color: Theme.accent.transparentize(0.75);
                                 background: (root.selected-message == m.id || m.checked) ? Theme.accent-soft
                                     : (message-row-area.has-hover ? Theme.well : transparent);
 
@@ -528,6 +551,13 @@ export component MainWindow inherits Window {
                                     height: parent.height - 28px;
                                     border-radius: 2px;
                                     background: Theme.accent;
+                                }
+                                if root.selected-message != m.id && !m.checked: Rectangle {
+                                    x: 58px;
+                                    y: parent.height - 1px;
+                                    width: parent.width - 72px;
+                                    height: 1px;
+                                    background: Theme.border.transparentize(0.45);
                                 }
 
                                 Avatar {
@@ -621,13 +651,38 @@ export component MainWindow inherits Window {
                     horizontal-stretch: 1;
 
                     if !root.has-message: Rectangle {
-                        VerticalLayout {
-                            alignment: center;
-                            spacing: 10px;
+                        MailIcon {
+                            x: 20px;
+                            y: 20px;
+                            name: "mail";
+                            tint: Theme.text-dim;
+                        }
+                        Text {
+                            x: 44px;
+                            y: 18px;
+                            height: 20px;
+                            text: "Reading pane";
+                            font-size: 13px;
+                            font-weight: 600;
+                            color: Theme.text-dim;
+                            vertical-alignment: center;
+                        }
+                        Rectangle {
+                            x: 20px;
+                            y: 54px;
+                            width: parent.width - 40px;
+                            height: 1px;
+                            background: Theme.border;
+                        }
+                        Rectangle {
+                            y: (parent.height - self.height) / 2;
+                            height: 150px;
                             Rectangle {
+                                x: (parent.width - self.width) / 2;
+                                y: 0px;
                                 width: 72px;
                                 height: 72px;
-                                border-radius: 24px;
+                                border-radius: 18px;
                                 background: Theme.accent-soft;
                                 MailIcon {
                                     name: "mail";
@@ -639,6 +694,10 @@ export component MainWindow inherits Window {
                                 }
                             }
                             Text {
+                                x: 16px;
+                                y: 87px;
+                                width: parent.width - 32px;
+                                height: 24px;
                                 text: root.message-count == 0 ? "Your inbox is clear" : "Choose a conversation";
                                 color: Theme.text;
                                 font-size: 18px;
@@ -646,6 +705,10 @@ export component MainWindow inherits Window {
                                 horizontal-alignment: center;
                             }
                             Text {
+                                x: 16px;
+                                y: 119px;
+                                width: parent.width - 32px;
+                                height: 24px;
                                 text: root.message-count == 0 ? "New mail will appear here." : "Select a message to open it in the reading pane.";
                                 color: Theme.text-dim;
                                 font-size: 13px;
@@ -662,7 +725,7 @@ export component MainWindow inherits Window {
                             spacing: 8px;
                             alignment: start;
                             ToolButton { text: "Reply"; compact: root.width < 1180px; icon: "reply"; tip: "Reply (r)"; clicked => { root.reply-message(); } }
-                            ToolButton { text: "Reply all"; compact: root.width < 1180px; icon: "reply"; tip: "Reply to everyone"; clicked => { root.reply-all-message(); } }
+                            ToolButton { text: "Reply all"; compact: root.width < 1180px; icon: "reply-all"; tip: "Reply to everyone"; clicked => { root.reply-all-message(); } }
                             ToolButton { text: "Forward"; compact: root.width < 1180px; icon: "forward"; tip: "Forward (f)"; clicked => { root.forward-message(); } }
                             Rectangle { width: root.width < 1180px ? 4px : 12px; }
                             ToolButton { text: "Archive"; compact: root.width < 1180px; icon: "archive"; tip: "Archive (e)"; clicked => { root.archive(); } }
@@ -778,7 +841,7 @@ export component MainWindow inherits Window {
                         Rectangle {
                             vertical-stretch: 1;
                             background: Theme.paper;
-                            border-radius: 12px;
+                            border-radius: Theme.radius-card;
                             border-width: 1px;
                             border-color: Theme.border;
                             clip: true;
@@ -915,14 +978,6 @@ export component MainWindow inherits Window {
         }
     }
 
-    // Collapsed-sidebar label tooltip. One popup at window level, since popups cannot be repeated.
-    Tip {
-        x: sidebar-card.absolute-position.x + sidebar-card.width + 8px;
-        y: root.folder-tip-y + 5px;
-        text: root.folder-tip;
-        active: root.folder-tip-active && !root.sidebar-open;
-    }
-
     // ---------------- Compose dialog ----------------
     if root.show-compose: ComposeDialog {
         x: root.width - self.width - 24px;
@@ -996,7 +1051,7 @@ export component MainWindow inherits Window {
             y: (parent.height - self.height) / 2;
             width: 380px;
             height: 200px;
-            border-radius: 16px;
+            border-radius: Theme.radius-card;
             border-width: 1px;
             border-color: Theme.border;
             background: Theme.surface;
@@ -1047,7 +1102,7 @@ export component MainWindow inherits Window {
             y: (parent.height - self.height) / 2;
             width: 420px;
             height: 540px;
-            border-radius: 16px;
+            border-radius: Theme.radius-card;
             border-width: 1px;
             border-color: Theme.border;
             background: Theme.surface;

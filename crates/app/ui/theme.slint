@@ -1,20 +1,22 @@
-// Shared visual system. Accent colours are intentionally vivid, while the surrounding
-// surfaces stay quiet so mail content remains the focus.
+// Shared visual system for the mailbox and dialogs.
 export global Theme {
     in-out property <bool> dark: false;
+    in-out property <string> icon-font: "Segoe MDL2 Assets";
     // 0 = indigo, 1 = violet, 2 = coral, 3 = emerald
     in-out property <int> accent-index: 0;
 
-    out property <color> background: dark ? #0b1020 : #f3f5fb;
-    out property <color> surface: dark ? #151b2d : #ffffff;
-    out property <color> well: dark ? #101628 : #f6f7fb;
-    out property <color> border: dark ? #293149 : #e5e8f0;
-    out property <color> paper: dark ? #111728 : #ffffff;
-    out property <color> shadow-light: dark ? #202944 : #ffffff;
-    out property <color> shadow-dark: dark ? #03050a : #64708a;
-    out property <color> scrim: #080d1cb3;
-    out property <color> text: dark ? #f5f7ff : #182033;
-    out property <color> text-dim: dark ? #9ba7c0 : #697289;
+    out property <color> background: dark ? #20232c : #e6e5e9;
+    out property <color> surface: dark ? #292d37 : #f8f8f8;
+    out property <color> well: dark ? #333741 : #eeeeef;
+    out property <color> border: dark ? #454954 : #d7d7da;
+    out property <color> paper: dark ? #242832 : #ffffff;
+    out property <color> shadow-light: dark ? #414652 : #ffffff;
+    out property <color> shadow-dark: dark ? #080a0f : #77727d;
+    out property <color> sidebar-start: dark ? #303746 : #cdd3e1;
+    out property <color> sidebar-end: dark ? #3a3038 : #e8cfd0;
+    out property <color> scrim: #15151b80;
+    out property <color> text: dark ? #f1f1f3 : #242428;
+    out property <color> text-dim: dark ? #b7b9c1 : #66666d;
 
     out property <color> accent: accent-palette[accent-index];
     out property <[color]> accent-palette: [#5b5cf0, #8b5cf6, #f05278, #12b886];
@@ -26,6 +28,6 @@ export global Theme {
     out property <color> danger: #e54863;
     out property <color> star: #f5a524;
     out property <color> notice: dark ? #302817 : #fff7df;
-    out property <length> radius-card: 16px;
-    out property <length> radius-control: 10px;
+    out property <length> radius-card: 8px;
+    out property <length> radius-control: 6px;
 }

@@ -2661,6 +2661,14 @@ pub fn run() -> Result<()> {
     });
 
     let ui = MainWindow::new()?;
+    #[cfg(windows)]
+    if std::env::var_os("WINDIR")
+        .map(PathBuf::from)
+        .map(|dir| dir.join("Fonts").join("SegoeIcons.ttf").is_file())
+        .unwrap_or(false)
+    {
+        ui.set_icon_font("Segoe Fluent Icons".into());
+    }
     let model = MessageListModel::new(ui_store.clone(), MessageQuery::new(ListScope::UnifiedInbox));
     ui.set_messages(ModelRc::from(
         model.clone() as Rc<dyn Model<Data = MessageItem>>

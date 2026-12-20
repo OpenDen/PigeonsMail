@@ -27,7 +27,6 @@ url = "2.5"
 pigeonmail-net = { path = "crates/net" }
 rusqlite = { version = "0.32", features = ["bundled-sqlcipher-vendored-openssl", "backup"] }
 keyring = { version = "3.2", features = ["windows-native"] }
-argon2 = "0.5"
 zeroize = { version = "1.8", features = ["derive"] }
 rand = "0.8"
 hex = "0.4"
@@ -38,8 +37,8 @@ oauth2 = "5.0"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
 tiny_http = "0.12"
 litehtml = { version = "0.2.6", features = ["vendored", "pixbuf", "email"] }
-slint = { version = "1.8", default-features = false, features = ["compat-1-2", "std", "backend-winit", "renderer-femtovg", "renderer-software"] }
-slint-build = "1.8"
+slint = { version = "1.18", default-features = false, features = ["compat-1-2", "std", "backend-winit", "renderer-femtovg", "renderer-software"] }
+slint-build = "1.18"
 open = "5"
 pigeonmail-render = { path = "crates/render" }
 
